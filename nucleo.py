@@ -1,6 +1,7 @@
 import shutil
 from mcp import StdioServerParameters
 from smolagents import CodeAgent, LiteLLMModel, ToolCollection
+from actualizar_catalogo import CATALOGO, actualizar_si_hace_falta
 
 # --- El cerebro: tu Qwen local en Ollama (igual que antes) ---
 model = LiteLLMModel(
@@ -11,9 +12,15 @@ model = LiteLLMModel(
     reasoning_effort="high",
 )
 
-servidor = StdioServerParameters(command=shutil.which("jlcpcb-mcp"), args=[])
+actualizar_si_hace_falta()
 
-with ToolCollection.from_mcp(servidor, trust_remote_code=True) as coleccion:
+servidor = StdioServerParameters(
+    command=shutil.which("jlcpcb-mcp"),
+    args=[],
+    env={"JLCPCB_DATABASE_PATH": str(CATALOGO)},
+)
+
+with ToolCollection.from_mcp(servidor, trust_remote_code=True, structured_output=True) as coleccion:
     utiles = ["jlcpcb_search_components", "jlcpcb_get_component_details"]
     herramientas = [t for t in coleccion.tools if t.name in utiles]
     print("Herramientas del agente:", [t.name for t in herramientas])
